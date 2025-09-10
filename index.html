@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<title>eTixan Diiwaangelinta Macallimiinta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: Arial, sans-serif; background: #f7f7f7; padding: 20px; }
+  .container { max-width: 600px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+  input, button { width: 100%; padding: 12px; margin: 8px 0; box-sizing: border-box; }
+  button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  small { display: block; margin-top: -5px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>eTixan – Diiwaangelinta Macallimiinta</h2>
+
+<form id="registrationForm">
+  <label>Magaca Buuxa:</label>
+  <input type="text" id="name" required>
+
+  <label>Qaybta/Mawduuca aad dhigto:</label>
+  <input type="text" id="subject" required>
+
+  <label>Lambarka WhatsApp-ka:</label>
+  <input type="text" id="whatsapp" required pattern="[0-9]+" title="Fadlan geli nambarka saxda ah">
+
+  <label>Email (Ikhtiyaari ah):</label>
+  <input type="email" id="email">
+
+  <label>Fadlan wadaag link-gan ugu yaraan 3 macallin:</label>
+  <button type="button" id="shareBtn">Share WhatsApp</button>
+  <small id="shareMsg" style="color:red;"></small>
+
+  <button type="submit" id="submitBtn" disabled>Submit</button>
+  <small id="statusMsg"></small>
+</form>
+</div>
+
+<script>
+let shareClicks = 0;
+const shareBtn = document.getElementById("shareBtn");
+const submitBtn = document.getElementById("submitBtn");
+const shareMsg = document.getElementById("shareMsg");
+const statusMsg = document.getElementById("statusMsg");
+
+// Your Web App URL
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAA9tntxmTSPBPIkpqp4h-w2iuVdHxHc5YV0q1IJKGqSteMmxwfS3bMR0kwbjnRZpQ/exec";
+
+// WhatsApp message link
+const whatsappLink = "https://api.whatsapp.com/send?text=Waxaan%20helay%20app%20cusub%20oo%20imtixaan%20sameeya%20lagu%20magacaabo%20eTixan.%20Halkan%20ka%20diiwaangeli:%20https://script.google.com/macros/s/AKfycbwAA9tntxmTSPBPIkpqp4h-w2iuVdHxHc5YV0q1IJKGqSteMmxwfS3bMR0kwbjnRZpQ/exec";
+
+shareBtn.addEventListener("click", function() {
+    window.open(whatsappLink, "_blank");
+    shareClicks++;
+    if(shareClicks >= 3){
+        shareMsg.style.color = "green";
+        shareMsg.innerText = "Waad wadaagtay link-gan 3 jeer!";
+        submitBtn.disabled = false;
+    } else {
+        shareMsg.style.color = "red";
+        shareMsg.innerText = "Fadlan wadaag link-ga 3 jeer. (Hadda: " + shareClicks + ")";
+    }
+});
+
+document.getElementById("registrationForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    submitBtn.disabled = true;
+    statusMsg.style.color = "blue";
+    statusMsg.innerText = "Diiwaangelinta ayaa socota…";
+
+    const data = {
+        name: document.getElementById("name").value,
+        subject: document.getElementById("subject").value,
+        whatsapp: document.getElementById("whatsapp").value,
+        email: document.getElementById("email").value
+    };
+
+    fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.status === "success"){
+            statusMsg.style.color = "green";
+            statusMsg.innerText = "Mahadsanid! Diiwaangelinta waa la dhammaystiray.";
+        } else {
+            statusMsg.style.color = "red";
+            statusMsg.innerText = "Error: " + res.message;
+            submitBtn.disabled = false;
+        }
+    })
+    .catch(err => {
+        statusMsg.style.color = "red";
+        statusMsg.innerText = "Network error. Fadlan isku day mar kale.";
+        submitBtn.disabled = false;
+    });
+});
+</script>
+</body>
+</html>
